@@ -39,7 +39,7 @@ nav i:empty{display:none}
 .scale button:focus-visible{outline-offset:-5px}
 .only{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-weight:600}
 .only button{flex:none;padding:0 16px;border-radius:22px;background:var(--btn);color:var(--btnk);font-weight:600}
-.l5{background:#d92b20;color:#fff}.l4{background:#f58220;color:#1c0f00}.l3{background:#ffc928;color:#221900}.l2{background:#1f8a4c;color:#fff}.l1{background:#1560d4;color:#fff}
+.l5{background:#d92b20;color:#fff}.l4{background:#f58220;color:#1c0f00}.l3{background:#ffc928;color:#221900}.l2{background:#1f8a4c;color:#fff}.l1{background:#1560d4;color:#fff}.l0{background:var(--pane);color:var(--ink)}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 12px;scrollbar-width:none}
 .chips button{flex:none;padding:0 15px;border-radius:22px;background:var(--pane);font-weight:600}
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnk)}
@@ -163,7 +163,7 @@ const F={
 tasks:{name:'任务',f:[['title','任务',1],['status','状态','s',{doing:'正在做',todo:'还没开始',waiting:'等别人',done:'已完成'}],['area','分支'],['due','哪天之前完成','d'],['any','期限','s',{'':'按左边日期 / 还没定','1':'不限时间，完成就行'}],['lv','紧急程度','s',{'':'按日期自动算',5:'最急（红）',4:'急（橙）',3:'一般（黄）',2:'不太急（绿）',1:'不急（蓝）'}],['wait','在等谁'],['job','算哪个岗位','s',{'':'还没定',...Object.fromEntries(Object.entries(JB).map(([k,v])=>[k,v[0]]))}],['hours','大约几小时（请人做）','n'],['note','说明','t']]},
 mails:{name:'邮件',f:[['to','发给谁',1],['email','邮箱'],['kind','类型','s',{代理:'代理',客户:'客户',展会:'展会'}],['status','状态','s',{draft:'还没发',wait:'已发，等回复',replied:'对方回了',closed:'不用再跟'}],['sentAt','哪天发的','d'],['followAt','哪天跟进','d'],['subject','标题'],['note','说明','t'],['body','邮件原文','t']]},
 people:{name:'联系人',f:[['name','名字',1],['kind','类型','s',{客户:'客户',代理:'代理',展会:'展会'}],['place','国家 / 城市'],['email','邮箱'],['stage','现在到哪一步','t'],['next','下一步','t']]}};
-const D={tasks:null,mails:null,people:null,works:null,jobs:null,daily:null};let db=null,dv='ach',tab='work',area='全部',lf=0,q='',ed=null,msg='',undo=null,tm;
+const D={tasks:null,mails:null,people:null,works:null,jobs:null,daily:null};let db=null,dv='ach',tab='work',area='全部',lf=0,mf='',q='',ed=null,msg='',undo=null,tm;
 const lvl=t=>{if(+t.lv)return Math.min(5,Math.max(1,+t.lv));if(!ok(t.due))return 1;const g=gap(t.due);return g<=0?5:g<=2?4:g<=7?3:g<=21?2:1};
 const when=t=>{if(t.any)return'完成就行';if(!ok(t.due))return'还没定时间';const g=gap(t.due);return(g<0?'过期 '+-g+' 天':g==0?'今天要完成':g==1?'明天要完成':'还剩 '+g+' 天')+' · '+md(t.due)};
 const sortT=(a,b)=>lvl(b)-lvl(a)||String(a.due||'9').localeCompare(String(b.due||'9'))||String(a.title).localeCompare(String(b.title));
@@ -184,8 +184,8 @@ return daily()+`<div class="scale">${n.map(([l,c])=>`<button class="l${l}" data-
 ${mv.length?head(lf&&lf!=5?LV[lf]+'要跟进的邮件':'今天要跟进的邮件',mv.length)+`<div class="list mails">${mv.map(m=>mail(m,1)).join('')}</div>`:''}
 <div class="cols"><section>${head('正在 work',go.length)}<div class="chips" role="group" aria-label="分支">${A.map(a=>`<button data-area="${esc(a)}" aria-pressed="${a==area}">${esc(a)} ${a=='全部'?all.length:all.filter(t=>(t.area||'其他')==a).length}</button>`).join('')}</div><div class="list">${go.map(card).join('')||`<p class="empty">${lf?LV[lf]+'这一档没有正在做的事。':'这里没有正在做的事。'}</p>`}</div>${td.length?head('还没开始',td.length)+`<div class="list">${td.map(card).join('')}</div>`:''}</section>
 <section>${wt.length?head('在等别人',wt.length)+`<div class="list">${wt.map(row).join('')}</div>`:''}${area=='全部'&&!q&&!lf&&(dr.length||next.length)?head('邮件',dr.length+next.length)+`<div class="list">${[...dr,...next].map(m=>{const[t,c]=mtag(m);return`<article class="mail"><header><b>${esc(m.to)}</b><span class="tag ${c}">${t}</span></header></article>`}).join('')}</div>`:''}</section></div>`},
-mail(){const M=D.mails.filter(hit),g=[['该跟进了',M.filter(isDue)],['还没发',M.filter(m=>m.status=='draft')],['已发，等回复',M.filter(m=>m.status=='wait'&&!isDue(m)).sort((a,b)=>String(a.followAt||'9').localeCompare(String(b.followAt||'9')))],['对方回了',M.filter(m=>m.status=='replied')],['不用再跟',M.filter(m=>m.status=='closed')]];
-return daily()+`<input id="q" type="search" placeholder="搜公司、邮箱、原文" aria-label="搜索" value="${esc(q)}">`+(g.filter(x=>x[1].length).map(([t,a])=>head(t,a.length)+`<div class="list mails">${a.map(m=>mail(m)).join('')}</div>`).join('')||'<p class="empty" style="margin-top:16px">还没有邮件记录。</p>')},
+mail(){const G=[['due','该跟进','该跟进了','l5',isDue],['draft','还没发','还没发','l3',m=>m.status=='draft'],['replied','对方回了','对方回了','l2',m=>m.status=='replied'],['wait','等回复','已发，等回复','l1',m=>m.status=='wait'&&!isDue(m)],['closed','不用再跟','不用再跟','l0',m=>m.status=='closed']],M=D.mails.filter(hit).sort((a,b)=>String(a.followAt||'9').localeCompare(String(b.followAt||'9'))),on=G.find(x=>x[0]==mf),S=G.filter(x=>!on||x==on).map(x=>[x[2],M.filter(x[4])]).filter(x=>x[1].length);
+return daily()+`<div class="scale" role="group" aria-label="邮件分类">${G.map(([k,t,,c,f])=>`<button class="${c}" data-mf="${k}" aria-pressed="${k==mf}"><b>${D.mails.filter(f).length}</b>${t}</button>`).join('')}</div>${on?`<div class="only"><span>现在只看：${on[2]}</span><button data-mf="">看全部</button></div>`:''}<input id="q" type="search" placeholder="搜公司、邮箱、原文" aria-label="搜索" value="${esc(q)}">`+(S.map(([t,a])=>head(t,a.length)+`<div class="list mails">${a.map(m=>mail(m)).join('')}</div>`).join('')||`<p class="empty" style="margin-top:16px">${q?'没有搜到。':on?'这一类现在没有邮件。':'还没有邮件记录。'}</p>`)},
 people(){const P=D.people.filter(hit);return`<input id="q" type="search" placeholder="搜名字、国家" aria-label="搜索" value="${esc(q)}">`+(['客户','代理','展会'].map(k=>[k,P.filter(p=>p.kind==k)]).filter(x=>x[1].length).map(([k,a])=>head(k,a.length)+`<div class="list mails">${a.map(p=>`<article class="mail"><header><b>${esc(p.name)}</b></header><p>${esc(p.place||'')}${p.email?' · '+esc(p.email):''}</p>${p.stage?`<p class="say">${esc(p.stage)}</p>`:''}${p.next?`<p class="say"><b>下一步：</b>${esc(p.next)}</p>`:''}<div class="acts"><button data-edit="people/${esc(p.id)}">修改</button></div></article>`).join('')}</div>`).join('')||'<p class="empty" style="margin-top:16px">还没有联系人。</p>')},
 done(){return`<div class="seg" role="group" aria-label="看哪一页"><button data-dv="ach" aria-pressed="${dv=='ach'}">成就图鉴</button><button data-dv="list" aria-pressed="${dv!='ach'}">做完的事</button></div>`+(dv=='ach'?album():V.list())},
 list(){const T=D.tasks.filter(t=>t.status=='done'&&hit(t)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))),d=[...new Set(T.map(t=>t.doneAt||''))];return`<input id="q" type="search" placeholder="搜做完的事" aria-label="搜索" value="${esc(q)}">`+(d.map(x=>{const a=T.filter(t=>(t.doneAt||'')==x);return head(ok(x)?x==today()?'今天':md(x):'更早',a.length)+`<div class="list">${a.map(t=>`<article class="card plain"><button class="tick" data-back="${esc(t.id)}" aria-label="放回去：${esc(t.title)}"><span>✓</span></button><button class="body" data-edit="tasks/${esc(t.id)}"><b>${esc(t.title)}</b>${t.note?`<em>${esc(t.note)}</em>`:''}<span class="meta"><span>${esc(t.area||'其他')}</span></span></button></article>`).join('')}</div>`}).join('')||'<p class="empty" style="margin-top:16px">做完的事会放在这里。</p>')}};
@@ -250,7 +250,7 @@ const f=F[c].f,h=[];for(let i=0;i<f.length;i++){if((f[i][2]=='s'||f[i][2]=='d'||
 $('#frm').innerHTML=`<h2>${id?'修改':'新增'}${F[c].name}</h2>${h.join('')}<datalist id="ar">${[...new Set(D.tasks.map(t=>t.area))].filter(Boolean).map(a=>`<option value="${esc(a)}">`).join('')}</datalist><div class="end">${id?'<button type="button" class="del" id="del">删除</button>':''}<button type="button" id="no">取消</button><button class="go" id="yes">保存</button></div>`;
 if(!$('#dlg').open)$('#dlg').showModal();keep()}
 const vals=()=>Object.fromEntries(F[ed.c].f.map(([k])=>[k,$('#f-'+k)?.value??'']));
-const keep=()=>window.claude?.hot?.snapshot?.(()=>({tab,dv,area,lf,q,ed:ed&&$('#dlg').open?{...ed,v:vals()}:null}));
+const keep=()=>window.claude?.hot?.snapshot?.(()=>({tab,dv,area,lf,mf,q,ed:ed&&$('#dlg').open?{...ed,v:vals()}:null}));
 $('#frm').addEventListener('submit',async e=>{e.preventDefault();if(!ed)return;const{c,id}=ed,v=vals(),old=id?strip(get(c,id)||{}):{};if(c=='tasks'){if(v.status=='done'&&!old.doneAt){v.doneAt=today();v.doneTime=clk()}if(ok(v.due))v.any=''}
 if(await save(c+'/'+(id||'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),{...old,...v},'已保存')){$('#dlg').close()}});
 $('#dlg').addEventListener('close',()=>{ed=null;keep()});
@@ -262,8 +262,9 @@ else if(b.id=='add'){if(D.tasks)open(tab=='mail'?'mails':tab=='people'?'people':
 else if(d.seen!=null){const{w,n}=run(),p='daily/mail-'+w;save(p,{kind:'mail',day:w,at:today()+' '+clk()},'记下了，连续 '+(n+1)+' 天',()=>db.doc(p).delete().catch(()=>toast('没有撤销成功')))}
 else if(d.dv){dv=d.dv;q='';draw();keep()}
 else if(d.show)show(d.show);
-else if(d.tab){tab=d.tab;q='';draw();scrollTo(0,0);keep()}
+else if(d.tab){tab=d.tab;q='';mf='';draw();scrollTo(0,0);keep()}
 else if(d.lv!=null){lf=+d.lv==lf?0:+d.lv;area='全部';draw();document.querySelector(`.scale [data-lv="${d.lv}"]`)?.focus({preventScroll:true});keep()}
+else if(d.mf!=null){mf=d.mf==mf?'':d.mf;draw();document.querySelector(`.scale [data-mf="${d.mf}"]`)?.focus({preventScroll:true});keep()}
 else if(d.area){area=d.area;draw();keep()}
 else if(d.tick)change('tasks',d.tick,{status:'done',doneAt:today(),doneTime:clk()},'完成了');
 else if(d.back)change('tasks',d.back,{status:'doing',doneAt:''},'放回正在做');
