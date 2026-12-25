@@ -92,6 +92,35 @@ body{padding-left:196px}main{padding:32px 36px 60px}
 .mails{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start}
 .chips{flex-wrap:wrap;margin:0;padding:2px 0 14px}
 dialog{margin:auto;border-radius:20px}#toast{bottom:28px}}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:18px;border-radius:14px;background:var(--pane);max-width:420px}
+.seg button{border-radius:11px;font-weight:600}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnk)}
+.hero{position:relative;overflow:hidden;margin-top:16px;border-radius:20px;background:#0f4fae;color:#fff;padding:24px 22px 74px}
+.hero p{font-size:17px;font-weight:600}.hero strong{display:block;font:800 clamp(46px,9vw,92px)/1.05 Figtree,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.hero button{margin-top:14px;padding:0 18px;border-radius:12px;background:#fff;color:#0b3a80;font-weight:800;position:relative;z-index:1}
+.hero svg{position:absolute;left:0;bottom:0;width:200%;height:58px;fill:#2f86ea;animation:wv 9s linear infinite}
+@keyframes wv{to{transform:translateX(-50%)}}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shelf button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--pane);border-radius:16px;padding:14px 12px}
+.shelf svg{width:58px;height:106px}.shelf .wv{animation:sl 3.6s linear infinite}@keyframes sl{to{transform:translateX(-40px)}}
+.shelf b{display:block;font-weight:800;font-size:16px;line-height:1.3}.shelf strong{display:block;font-size:27px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.shelf span span{display:block;font-size:14px;line-height:1.4;color:var(--soft)}
+.album{display:grid;gap:10px}
+.set{background:var(--pane);border-radius:16px;padding:12px 10px 14px}.set h3{margin:0 4px 8px;font-size:16px;font-weight:800}
+.set>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.md{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;font-size:13px;line-height:1.3;font-weight:600;padding:4px 0}
+.md svg{width:100%;max-width:76px;height:auto}.md small{font-size:13px;font-weight:400;color:var(--soft)}.md.no{color:var(--soft)}
+.five>div{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.secs{display:grid;gap:10px}
+.sec{display:grid;grid-template-columns:62px minmax(0,1fr);gap:13px;align-items:center;background:var(--pane);border-radius:14px;padding:12px}
+.sec svg{width:62px;height:62px;border-radius:12px;display:block}.sec b{font-size:17px;font-weight:800}.sec p{font-size:15px;line-height:1.4;color:var(--soft)}
+.sec.yes{background:#ffc928;color:#221900}.sec.yes p{color:#3d2f00}
+.wk{display:grid;gap:0;margin:0;padding:0;list-style:none}.wk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.wk b{font-weight:600}.wk span{color:var(--soft);font-size:14px}.wk i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.say2{font-size:15px;color:var(--soft)}form a{color:inherit;font-weight:600}
+@media(min-width:900px){.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.album{grid-template-columns:1fr 1fr}.five>div{grid-template-columns:repeat(5,minmax(0,1fr))}.secs{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:32px 34px 92px}.hero svg{height:76px}}
+@media(max-width:380px){.shelf button{grid-template-columns:44px minmax(0,1fr);gap:8px}.shelf svg{width:44px;height:80px}}
+@media(prefers-reduced-motion:reduce){.hero svg,.shelf .wv{animation:none}}
 .ro #add,.ro .mail>.acts,.ro .card .tick,.lock nav,.lock .top{display:none}.ro .card{grid-template-columns:1fr}.ro .body{padding-left:16px;cursor:default}
 #lk{max-width:380px;margin:16vh auto 0;padding:0}#lk h1{margin-bottom:6px}#lk input{font-size:22px;letter-spacing:.06em;min-height:54px}#lk button{min-height:52px;border-radius:12px;background:var(--btn);color:var(--btnk);font-weight:800}#lk p{color:var(--soft)}#lk .err{color:var(--del);font-weight:600;min-height:24px}
 </style></head><body>
@@ -107,17 +136,26 @@ dialog{margin:auto;border-radius:20px}#toast{bottom:28px}}
 const dg=document.querySelector('#dlg');if(!dg.showModal){document.documentElement.classList.add('nodlg');dg.showModal=function(){this.setAttribute('open','');this.open=true};dg.close=function(){this.removeAttribute('open');this.open=false;this.dispatchEvent(new Event('close'))}}
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>iso(new Date()),day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const clk=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},today=()=>iso(new Date()),day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const ok=s=>/^\d{4}-\d\d-\d\d$/.test(s||''),plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const gap=s=>Math.round((day(s)-day(today()))/864e5),md=s=>{const d=day(s);return(d.getMonth()+1)+'月'+d.getDate()+'日'};
 const LV={5:'今天',4:'两天内',3:'一周内',2:'三周内',1:'不急'};
 const ICON={work:'<path d="M4 6h16M4 12h16M4 18h10"/>',mail:'<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5.500-6"/>'};
 const TABS={work:'工作台',mail:'邮件',people:'联系人',done:'已完成'};
+const JB={video:['视频剪辑师',['初级剪辑师','中级剪辑师','高级剪辑师','剪辑大师'],'<path d="M3 9h18v11H3zM3 9l2-5 16 0-2 5M9 4L7 9M15 4l-2 5"/>'],
+anim:['动画师',['初级动画师','中级动画师','高级动画师','动画大师'],'<path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/>'],
+design:['平面设计师',['初级设计师','中级设计师','高级设计师','设计大师'],'<path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/>'],
+web:['网站设计和运营',['初级网页师','中级网页师','高级网页师','网站大师'],'<path d="M3 5h18v14H3zM3 9h18M9 12l-2 2 2 2M15 12l2 2-2 2"/>'],
+trade:['外贸业务员',['初级外贸员','中级外贸员','高级外贸员','谈判大师'],'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'],
+research:['市场调研员',['初级调研员','中级调研员','高级调研员','情报大师'],'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>'],
+text:['翻译和文案',['初级译员','中级译员','高级译员','文字大师'],'<path d="M4 4h16v12H11l-5 4v-4H4zM8 8h8M8 12h5"/>'],
+plan:['展会和项目统筹',['初级统筹','中级统筹','高级统筹','统筹大师'],'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4"/>']};
+const FULL=160,TI=[25,50,75,100],TC=[['#c07a45','#8a4f25','#fff'],['#aab4c0','#6d7886','#1b222b'],['#f2b81d','#b07d00','#2a1d00'],['#2f86ea','#0f4fae','#fff']],GOAL=[[5000,'第一桶金'],[10000,'五位数'],[25000,'两万五'],[50000,'五万大关'],[100000,'六位数']];
 const F={
-tasks:{name:'任务',f:[['title','任务',1],['status','状态','s',{doing:'正在做',todo:'还没开始',waiting:'等别人',done:'已完成'}],['area','分支'],['due','哪天之前完成','d'],['any','期限','s',{'':'按左边日期 / 还没定','1':'不限时间，完成就行'}],['lv','紧急程度','s',{'':'按日期自动算',5:'最急（红）',4:'急（橙）',3:'一般（黄）',2:'不太急（绿）',1:'不急（蓝）'}],['wait','在等谁'],['note','说明','t']]},
+tasks:{name:'任务',f:[['title','任务',1],['status','状态','s',{doing:'正在做',todo:'还没开始',waiting:'等别人',done:'已完成'}],['area','分支'],['due','哪天之前完成','d'],['any','期限','s',{'':'按左边日期 / 还没定','1':'不限时间，完成就行'}],['lv','紧急程度','s',{'':'按日期自动算',5:'最急（红）',4:'急（橙）',3:'一般（黄）',2:'不太急（绿）',1:'不急（蓝）'}],['wait','在等谁'],['job','算哪个岗位','s',{'':'还没定',...Object.fromEntries(Object.entries(JB).map(([k,v])=>[k,v[0]]))}],['hours','大约几小时（请人做）','n'],['note','说明','t']]},
 mails:{name:'邮件',f:[['to','发给谁',1],['email','邮箱'],['kind','类型','s',{代理:'代理',客户:'客户',展会:'展会'}],['status','状态','s',{draft:'还没发',wait:'已发，等回复',replied:'对方回了',closed:'不用再跟'}],['sentAt','哪天发的','d'],['followAt','哪天跟进','d'],['subject','标题'],['note','说明','t'],['body','邮件原文','t']]},
 people:{name:'联系人',f:[['name','名字',1],['kind','类型','s',{客户:'客户',代理:'代理',展会:'展会'}],['place','国家 / 城市'],['email','邮箱'],['stage','现在到哪一步','t'],['next','下一步','t']]}};
-const D={tasks:null,mails:null,people:null};let db=null,tab='work',area='全部',lf=0,q='',ed=null,msg='',undo=null,tm;
+const D={tasks:null,mails:null,people:null,works:null,jobs:null};let db=null,dv='ach',tab='work',area='全部',lf=0,q='',ed=null,msg='',undo=null,tm;
 const lvl=t=>{if(+t.lv)return Math.min(5,Math.max(1,+t.lv));if(!ok(t.due))return 1;const g=gap(t.due);return g<=0?5:g<=2?4:g<=7?3:g<=21?2:1};
 const when=t=>{if(t.any)return'完成就行';if(!ok(t.due))return'还没定时间';const g=gap(t.due);return(g<0?'过期 '+-g+' 天':g==0?'今天要完成':g==1?'明天要完成':'还剩 '+g+' 天')+' · '+md(t.due)};
 const sortT=(a,b)=>lvl(b)-lvl(a)||String(a.due||'9').localeCompare(String(b.due||'9'))||String(a.title).localeCompare(String(b.title));
@@ -141,7 +179,44 @@ ${mv.length?head(lf&&lf!=5?LV[lf]+'要跟进的邮件':'今天要跟进的邮件
 mail(){const M=D.mails.filter(hit),g=[['该跟进了',M.filter(isDue)],['还没发',M.filter(m=>m.status=='draft')],['已发，等回复',M.filter(m=>m.status=='wait'&&!isDue(m)).sort((a,b)=>String(a.followAt||'9').localeCompare(String(b.followAt||'9')))],['对方回了',M.filter(m=>m.status=='replied')],['不用再跟',M.filter(m=>m.status=='closed')]];
 return`<input id="q" type="search" placeholder="搜公司、邮箱、原文" aria-label="搜索" value="${esc(q)}">`+(g.filter(x=>x[1].length).map(([t,a])=>head(t,a.length)+`<div class="list mails">${a.map(m=>mail(m)).join('')}</div>`).join('')||'<p class="empty" style="margin-top:16px">还没有邮件记录。</p>')},
 people(){const P=D.people.filter(hit);return`<input id="q" type="search" placeholder="搜名字、国家" aria-label="搜索" value="${esc(q)}">`+(['客户','代理','展会'].map(k=>[k,P.filter(p=>p.kind==k)]).filter(x=>x[1].length).map(([k,a])=>head(k,a.length)+`<div class="list mails">${a.map(p=>`<article class="mail"><header><b>${esc(p.name)}</b></header><p>${esc(p.place||'')}${p.email?' · '+esc(p.email):''}</p>${p.stage?`<p class="say">${esc(p.stage)}</p>`:''}${p.next?`<p class="say"><b>下一步：</b>${esc(p.next)}</p>`:''}<div class="acts"><button data-edit="people/${esc(p.id)}">修改</button></div></article>`).join('')}</div>`).join('')||'<p class="empty" style="margin-top:16px">还没有联系人。</p>')},
-done(){const T=D.tasks.filter(t=>t.status=='done'&&hit(t)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))),d=[...new Set(T.map(t=>t.doneAt||''))];return`<input id="q" type="search" placeholder="搜做完的事" aria-label="搜索" value="${esc(q)}">`+(d.map(x=>{const a=T.filter(t=>(t.doneAt||'')==x);return head(ok(x)?x==today()?'今天':md(x):'更早',a.length)+`<div class="list">${a.map(t=>`<article class="card plain"><button class="tick" data-back="${esc(t.id)}" aria-label="放回去：${esc(t.title)}"><span>✓</span></button><button class="body" data-edit="tasks/${esc(t.id)}"><b>${esc(t.title)}</b>${t.note?`<em>${esc(t.note)}</em>`:''}<span class="meta"><span>${esc(t.area||'其他')}</span></span></button></article>`).join('')}</div>`}).join('')||'<p class="empty" style="margin-top:16px">做完的事会放在这里。</p>')}};
+done(){return`<div class="seg" role="group" aria-label="看哪一页"><button data-dv="ach" aria-pressed="${dv=='ach'}">成就图鉴</button><button data-dv="list" aria-pressed="${dv!='ach'}">做完的事</button></div>`+(dv=='ach'?album():V.list())},
+list(){const T=D.tasks.filter(t=>t.status=='done'&&hit(t)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))),d=[...new Set(T.map(t=>t.doneAt||''))];return`<input id="q" type="search" placeholder="搜做完的事" aria-label="搜索" value="${esc(q)}">`+(d.map(x=>{const a=T.filter(t=>(t.doneAt||'')==x);return head(ok(x)?x==today()?'今天':md(x):'更早',a.length)+`<div class="list">${a.map(t=>`<article class="card plain"><button class="tick" data-back="${esc(t.id)}" aria-label="放回去：${esc(t.title)}"><span>✓</span></button><button class="body" data-edit="tasks/${esc(t.id)}"><b>${esc(t.title)}</b>${t.note?`<em>${esc(t.note)}</em>`:''}<span class="meta"><span>${esc(t.area||'其他')}</span></span></button></article>`).join('')}</div>`}).join('')||'<p class="empty" style="margin-top:16px">做完的事会放在这里。</p>')}};
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US'),hr=n=>String(Math.round(n*10)/10),icon=(p,c,x)=>`<g transform="${x}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</g>`;
+function tally(){const rate=Object.fromEntries((D.jobs||[]).map(j=>[j.id,+j.rate||0])),dn=D.tasks.filter(t=>t.status=='done');
+const all=[...(D.works||[]),...dn.filter(t=>!t.counted&&JB[t.job]&&+t.hours>0).map(t=>({title:t.title,job:t.job,hours:t.hours,at:t.doneAt,note:t.note,ver:t.ver}))].filter(w=>JB[w.job]).map(w=>({...w,hours:+w.hours||0,val:(+w.hours||0)*(rate[w.job]||0)})).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+const reach=(a,f,goal)=>{let n=0;for(const w of a){n+=f(w);if(n>=goal-1e-6)return w.at||''}return null};
+const J=Object.keys(JB).map(k=>{const a=all.filter(w=>w.job==k),h=a.reduce((n,w)=>n+w.hours,0),p=Math.min(100,h/FULL*100);return{k,name:JB[k][0],a,h,p,val:a.reduce((n,w)=>n+w.val,0),lv:TI.filter(x=>p>=x).length,at:TI.map(x=>reach(a,w=>w.hours,FULL*x/100))}});
+const val=J.reduce((n,j)=>n+j.val,0),hrs=J.reduce((n,j)=>n+j.h,0),goals=GOAL.map(([n,t])=>({n,t,at:reach(all,w=>w.val,n)}));
+const got=J.reduce((n,j)=>n+j.lv,0)+goals.filter(g=>g.at!=null).length,sum=JB?Object.keys(JB).length*4+goals.length:0;
+const P=J.map(j=>j.p),ver=Math.max(0,...all.map(w=>+w.ver||0)),clock=dn.filter(t=>/^\d\d:/.test(t.doneTime||'')),night=clock.filter(t=>+t.doneTime.slice(0,2)<6).length,dl=dn.filter(t=>ok(t.due)&&ok(t.doneAt)),hitd=dl.filter(t=>t.doneAt<=t.due).length,sent=D.mails.filter(m=>ok(m.sentAt)),rep=sent.filter(m=>m.status=='replied').length,top=[...J].sort((a,b)=>b.val-a.val)[0];
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const sec=[['一人成团','8 个岗位 100% 都交过成品，一个人就是一个团队',J.every(j=>j.a.length)],
+['第 17 版','同一个作品改了 17 版以上，现在最高 '+ver+' 版',ver>=17],
+['一季度干完','总工时到了 480 小时，等于一个人全职干三个月',hrs>=480],
+['八边形战士','8 个水瓶全部到 25%',Math.min(...P)>=25],
+['偏科天才','一个水瓶满了，还有一个不到 25%',Math.max(...P)>=100&&Math.min(...P)<25],
+['半壁江山','一个岗位占了总价值的 50%'+(top?'：'+top.name:''),val>0&&top.val/val>=.5],
+['夜猫子','30% 以上的任务在半夜 0 点到 6 点完成',clock.length>=10&&night/clock.length>=.3],
+['使命必达','有截止日期的任务，90% 以上按时完成',dl.length>=5&&hitd/dl.length>=.9],
+['破冰','发出去的邮件，25% 以上有回信',sent.length>=4&&rep/sent.length>=.25],
+['过半','工作台上的任务完成了 50%',D.tasks.length>=20&&dn.length/D.tasks.length>=.5],
+['半本图鉴','奖牌收集到 50%',got/sum>=.5]].map(([t,d,y])=>({t,d,y})).sort((a,b)=>b.y-a.y);
+return{all,J,val,hrs,goals,got,sum,sec,wait:dn.filter(t=>!t.counted&&!(JB[t.job]&&+t.hours>0))}}
+const bottle=j=>{const y=101-j.p*.8;return`<svg viewBox="0 0 58 106" aria-hidden="true"><defs><clipPath id="b-${j.k}"><path d="M20 14h18v8c0 5 12 8 12 20v52a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V42c0-12 12-15 12-20z"/></clipPath></defs><g clip-path="url(#b-${j.k})"><rect width="58" height="106" fill="var(--bg)"/><path class="wv" fill="#2f86ea" d="M0 ${y}q10-5 20 0t20 0 20 0 20 0 20 0V120H0z"/></g><path d="M20 14h18v8c0 5 12 8 12 20v52a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V42c0-12 12-15 12-20z" fill="none" stroke="var(--ink)" stroke-width="2.500"/><rect x="18" y="4" width="22" height="10" rx="3" fill="var(--ink)"/>${TI.slice(0,3).map(t=>`<path d="M42 ${101-t*.8}h7" stroke="var(--ink)" stroke-width="2"/>`).join('')}</svg>`};
+const medal=(p,i,y)=>{const c=y?TC[i]:['var(--line)','var(--line)','var(--soft)'];return`<svg viewBox="0 0 80 92" aria-hidden="true"><path d="M22 4h14l8 30H30zM58 4H44l-8 30h14z" fill="${y?'#d92b20':'var(--line)'}"/><circle cx="40" cy="58" r="31" fill="${c[1]}"/><circle cx="40" cy="58" r="25" fill="${c[0]}"/>${y?icon(p,c[2],'translate(24.400 42.400) scale(1.300)'):`<path d="M32 57v-5a8 8 0 0 1 16 0v5M29 57h22v15H29z" fill="none" stroke="var(--soft)" stroke-width="3" stroke-linejoin="round"/>`}</svg>`};
+const SI='<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',CI='<path d="M12 5v14M16 8c0-1.700-1.800-2.500-4-2.500S8 6.500 8 8.500s2 2.700 4 3.200 4 1.300 4 3.300-1.800 3-4 3-4-.8-4-2.500"/>';
+function album(){if(!D.works||!D.jobs)return'<p class="empty" style="margin-top:16px">正在打开成就…</p>';const A=tally(),nx=A.goals.find(g=>g.at==null);
+return`<section class="hero"><p>已完成市面上价值</p><strong>${usd(A.val)}</strong><p>的工作。${A.all.length} 项工作做完了，请人做大约要 ${hr(A.hrs)} 小时${nx?`。离“${nx.t}”还差 ${usd(nx.n-A.val)}`:''}</p><button data-show="how">看怎么算的</button><svg viewBox="0 0 800 58" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V58H0z"/></svg></section>
+${A.wait.length?`<p class="empty" style="margin-top:12px">还有 ${A.wait.length} 件做完的事没估价：${A.wait.map(t=>esc(t.title)).join('、')}</p>`:''}
+${head('岗位水瓶','装满一瓶 = 全职干满一个月（'+FULL+' 小时）')}<div class="shelf">${A.J.map(j=>`<button data-show="${j.k}" aria-label="${j.name}，${Math.floor(j.p)}%，看明细">${bottle(j)}<span><b>${j.name}</b><strong>${Math.floor(j.p)}%</strong><span>${j.lv?JB[j.k][1][j.lv-1]:'还没评级'}</span><span>${j.lv<4?`再做 ${hr(FULL*TI[j.lv]/100-j.h)} 小时升级`:'满瓶'}</span></span></button>`).join('')}</div>
+${head('奖牌图鉴',A.got+' / '+A.sum)}<div class="album">${A.J.map(j=>`<div class="set"><h3>${j.name}</h3><div>${JB[j.k][1].map((n,i)=>`<div class="md ${i<j.lv?'':'no'}">${medal(JB[j.k][2],i,i<j.lv)}${n}<small>${i<j.lv?(ok(j.at[i])?md(j.at[i]):'已拿到'):TI[i]+'% 解锁'}</small></div>`).join('')}</div></div>`).join('')}</div>
+<div class="set five" style="margin-top:10px"><h3>价值里程碑</h3><div>${A.goals.map((g,i)=>`<div class="md ${g.at!=null?'':'no'}">${medal(CI,Math.min(3,i),g.at!=null)}${g.t}<small>${g.at!=null?(ok(g.at)?md(g.at):'已拿到'):usd(g.n)+' 解锁'}</small></div>`).join('')}</div></div>
+${head('特殊成就',A.sec.filter(x=>x.y).length+' / '+A.sec.length)}<div class="secs">${A.sec.map(x=>`<div class="sec ${x.y?'yes':''}"><svg viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" fill="${x.y?'#221900':'var(--line)'}"/>${x.y?icon(SI,'#ffc928','translate(13 13) scale(1.500)'):'<text x="31" y="42" text-anchor="middle" font-size="32" font-weight="800" fill="var(--soft)">?</text>'}</svg><div><b>${x.y?x.t:'？？？'}</b><p>${x.y?esc(x.d):'隐藏成就，触发了才揭晓'}</p></div></div>`).join('')}</div>`}
+function show(k){const A=tally(),L=a=>`<ul class="wk">${[...a].reverse().map(w=>`<li><b>${esc(w.title)}</b><i>${usd(w.val)}</i><span>${ok(w.at)?md(w.at)+'，':''}${hr(w.hours)} 小时${w.note?'，'+esc(w.note):''}</span></li>`).join('')}</ul>`,web=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'',J=k=>D.jobs.find(j=>j.id==k)||{};
+let h;if(k=='how')h=`<h2>怎么算的</h2><p>每件成品的价值 = 请熟手做大约要几小时 × 这个岗位的时薪。</p><p class="say2">时薪用美国劳工部公布的 2025 年工资中位数，一半的人比这高，一半比这低。小时数是 Claude 估的，不是打卡记录。改很多版也只算一件。这是请人做大概要花的钱，不是实际收入。国内价格只作参考，没有算进总数。</p><ul class="wk">${A.J.map(j=>{const o=J(j.k);return`<li><b>${j.name}</b><i>${usd(j.val)}</i><span>${hr(j.h)} 小时 × $${(+o.rate||0).toFixed(2)}</span><span>${web(o.url,'出处')}</span></li>`}).join('')}</ul>`;
+else{const j=A.J.find(x=>x.k==k),o=J(k);h=`<h2>${j.name}　${usd(j.val)}</h2><p>${hr(j.h)} 小时 × 时薪 $${(+o.rate||0).toFixed(2)}，共 ${j.a.length} 项，水瓶 ${Math.floor(j.p)}%。</p><p class="say2">${esc(o.src)} ${web(o.url,'看出处')}<br>国内参考：${esc(o.cn)} ${web(o.cnUrl,'看出处')}</p>${L(j.a)}`}
+ed=null;$('#frm').innerHTML=h+'<div class="end"><button type="button" class="go" id="no">关上</button></div>';if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0}
+let seen=null;function cheer(){if(!D.works||!D.jobs||!D.tasks||!D.mails)return;const A=tally(),now=[...A.J.flatMap(j=>JB[j.k][1].slice(0,j.lv)),...A.goals.filter(g=>g.at!=null).map(g=>g.t),...A.sec.filter(x=>x.y).map(x=>x.t)];if(seen){const n=now.filter(x=>!seen.includes(x));if(n.length)setTimeout(()=>toast('解锁成就：'+n.join('、')),900)}seen=now}
 let draw=function(){
 const n=D.mails?D.mails.filter(isDue).length:0,r=D.tasks?D.tasks.filter(t=>t.status!='done'&&t.status!='waiting'&&lvl(t)==5).length:0;
 $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-tab="${k}" ${k==tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${v}<i>${k=='mail'&&n||k=='work'&&r||''}</i></button>`).join('');
@@ -158,13 +233,13 @@ async function save(p,data,t,u){if(!db){toast('还没连上，没有保存');ret
 const get=(c,id)=>D[c].find(x=>x.id==id);
 const change=(c,id,ch,t)=>{const o=get(c,id);if(!o)return;const old=strip(o);return save(c+'/'+id,{...old,...ch},t,()=>save(c+'/'+id,old,'已撤销'))};
 function open(c,id,vals){return;const o=id?get(c,id):null;const v=vals||(o?{...o}:c=='tasks'?{status:'doing',area:area=='全部'?'':area}:c=='mails'?{status:'wait',kind:'代理',sentAt:today(),followAt:plus(6)}:{kind:'客户'});ed={c,id:id||null};
-const one=([k,l,t,opt])=>{const i='f-'+k,x=esc(v[k]??'');return`<label for="${i}">${l}${t=='s'?`<select id="${i}">${Object.entries(opt).sort((a,b)=>a[0]===''?-1:b[0]===''?1:0).map(([a,b])=>`<option value="${esc(a)}" ${String(v[k]??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`:t=='t'?`<textarea id="${i}">${x}</textarea>`:`<input id="${i}" ${t=='d'?'type="date"':'type="text"'} ${t===1?'required':''} ${k=='area'?'list="ar"':''} value="${x}">`}</label>`};
-const f=F[c].f,h=[];for(let i=0;i<f.length;i++){if((f[i][2]=='s'||f[i][2]=='d'||f[i][0]=='area')&&f[i+1]&&(f[i+1][2]=='s'||f[i+1][2]=='d'||f[i+1][0]=='area'||f[i+1][0]=='wait')){h.push(`<div class="two">${one(f[i])}${one(f[i+1])}</div>`);i++}else h.push(one(f[i]))}
+const one=([k,l,t,opt])=>{const i='f-'+k,x=esc(v[k]??'');return`<label for="${i}">${l}${t=='s'?`<select id="${i}">${Object.entries(opt).sort((a,b)=>a[0]===''?-1:b[0]===''?1:0).map(([a,b])=>`<option value="${esc(a)}" ${String(v[k]??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`:t=='t'?`<textarea id="${i}">${x}</textarea>`:`<input id="${i}" ${t=='d'?'type="date"':t=='n'?'type="number" min="0" step="0.5" inputmode="decimal"':'type="text"'} ${t===1?'required':''} ${k=='area'?'list="ar"':''} value="${x}">`}</label>`};
+const f=F[c].f,h=[];for(let i=0;i<f.length;i++){if((f[i][2]=='s'||f[i][2]=='d'||f[i][0]=='area')&&f[i+1]&&(f[i+1][2]=='s'||f[i+1][2]=='d'||f[i+1][0]=='area'||f[i+1][0]=='wait'||f[i+1][0]=='hours')){h.push(`<div class="two">${one(f[i])}${one(f[i+1])}</div>`);i++}else h.push(one(f[i]))}
 $('#frm').innerHTML=`<h2>${id?'修改':'新增'}${F[c].name}</h2>${h.join('')}<datalist id="ar">${[...new Set(D.tasks.map(t=>t.area))].filter(Boolean).map(a=>`<option value="${esc(a)}">`).join('')}</datalist><div class="end">${id?'<button type="button" class="del" id="del">删除</button>':''}<button type="button" id="no">取消</button><button class="go" id="yes">保存</button></div>`;
 if(!$('#dlg').open)$('#dlg').showModal();keep()}
 const vals=()=>Object.fromEntries(F[ed.c].f.map(([k])=>[k,$('#f-'+k)?.value??'']));
-const keep=()=>window.claude?.hot?.snapshot?.(()=>({tab,area,lf,q,ed:ed&&$('#dlg').open?{...ed,v:vals()}:null}));
-$('#frm').addEventListener('submit',async e=>{e.preventDefault();const{c,id}=ed,v=vals(),old=id?strip(get(c,id)||{}):{};if(c=='tasks'){if(v.status=='done'&&!old.doneAt)v.doneAt=today();if(ok(v.due))v.any=''}
+const keep=()=>window.claude?.hot?.snapshot?.(()=>({tab,dv,area,lf,q,ed:ed&&$('#dlg').open?{...ed,v:vals()}:null}));
+$('#frm').addEventListener('submit',async e=>{e.preventDefault();if(!ed)return;const{c,id}=ed,v=vals(),old=id?strip(get(c,id)||{}):{};if(c=='tasks'){if(v.status=='done'&&!old.doneAt){v.doneAt=today();v.doneTime=clk()}if(ok(v.due))v.any=''}
 if(await save(c+'/'+(id||'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),{...old,...v},'已保存')){$('#dlg').close()}});
 $('#dlg').addEventListener('close',()=>{ed=null;keep()});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -172,10 +247,12 @@ if(b.id=='no')$('#dlg').close();
 else if(b.id=='del'){const{c,id}=ed,old=strip(get(c,id)||{});try{await db.doc(c+'/'+id).delete();$('#dlg').close();toast('已删除',()=>save(c+'/'+id,old,'已恢复'))}catch(x){toast('没有删除成功')}}
 else if(b.parentElement?.id=='toast'){$('#toast').hidden=true;undo?.()}
 else if(b.id=='add'){if(D.tasks)open(tab=='mail'?'mails':tab=='people'?'people':'tasks')}
+else if(d.dv){dv=d.dv;q='';draw();keep()}
+else if(d.show)show(d.show);
 else if(d.tab){tab=d.tab;q='';draw();scrollTo(0,0);keep()}
 else if(d.lv!=null){lf=+d.lv==lf?0:+d.lv;area='全部';draw();document.querySelector(`.scale [data-lv="${d.lv}"]`)?.focus({preventScroll:true});keep()}
 else if(d.area){area=d.area;draw();keep()}
-else if(d.tick)change('tasks',d.tick,{status:'done',doneAt:today()},'完成了');
+else if(d.tick)change('tasks',d.tick,{status:'done',doneAt:today(),doneTime:clk()},'完成了');
 else if(d.back)change('tasks',d.back,{status:'doing',doneAt:''},'放回正在做');
 else if(d.edit){const[c,id]=d.edit.split('/');open(c,id)}
 else if(d.copy){try{await navigator.clipboard.writeText(get('mails',d.copy).body);toast('已复制')}catch(x){toast('没复制成功，可以长按原文复制')}}
