@@ -62,6 +62,7 @@ nav i:empty{display:none}
 .tag{flex:none;padding:3px 10px;border-radius:13px;font-size:14px;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
 .acts button{padding:0 15px;border-radius:11px;border:1.5px solid var(--line);font-weight:600;font-size:15px}
+.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:11px;border:1.5px solid var(--line);font-weight:600;font-size:15px;text-decoration:none}.mail .hint{font-weight:600}
 .acts .go{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
 details{margin-top:8px}summary{min-height:36px;display:flex;align-items:center;font-weight:600;font-size:15px;cursor:pointer}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 Figtree,"PingFang SC",sans-serif;background:var(--bg);border-radius:10px;padding:12px;margin:0 0 8px}
@@ -122,7 +123,7 @@ dialog{margin:auto;border-radius:20px}#toast{bottom:28px}}
 @media(max-width:380px){.shelf button{grid-template-columns:44px minmax(0,1fr);gap:8px}.shelf svg{width:44px;height:80px}}
 @media(prefers-reduced-motion:reduce){.hero svg,.shelf .wv{animation:none}}
 .scale.four{grid-template-columns:repeat(4,1fr)}.ck{margin-top:14px;font-size:15px;color:var(--soft)}.ck.old{color:var(--del);font-weight:600}
-.ro #add,.ro .mail>.acts,.ro .card .tick,.ro .dy button,.lock nav,.lock .top{display:none}.ro .card{grid-template-columns:1fr}.ro .body{padding-left:16px;cursor:default}
+.ro #add,.ro .mail>.acts,.ro .hint,.ro .card .tick,.ro .dy button,.lock nav,.lock .top{display:none}.ro .card{grid-template-columns:1fr}.ro .body{padding-left:16px;cursor:default}
 #lk{max-width:380px;margin:16vh auto 0;padding:0}#lk h1{margin-bottom:6px}#lk input{font-size:22px;letter-spacing:.06em;min-height:54px}#lk button{min-height:52px;border-radius:12px;background:var(--btn);color:var(--btnk);font-weight:800}#lk p{color:var(--soft)}#lk .err{color:var(--del);font-weight:600;min-height:24px}
 </style></head><body>
 <nav id="nav" aria-label="主导航"></nav>
@@ -154,7 +155,7 @@ plan:['展会和项目统筹',['初级统筹','中级统筹','高级统筹','统
 const FULL=160,TI=[25,50,75,100],TC=[['#c07a45','#8a4f25','#fff'],['#aab4c0','#6d7886','#1b222b'],['#f2b81d','#b07d00','#2a1d00'],['#2f86ea','#0f4fae','#fff']],GOAL=[[5000,'第一桶金'],[10000,'五位数'],[25000,'两万五'],[50000,'五万大关'],[100000,'六位数']];
 const F={
 tasks:{name:'任务',f:[['title','任务',1],['status','状态','s',{doing:'正在做',todo:'还没开始',waiting:'等别人',done:'已完成'}],['area','分支'],['due','哪天之前完成','d'],['any','期限','s',{'':'按左边日期 / 还没定','1':'不限时间，完成就行'}],['lv','紧急程度','s',{'':'按日期自动算',5:'最急（红）',4:'急（橙）',3:'一般（黄）',2:'不太急（绿）',1:'不急（蓝）'}],['wait','在等谁'],['job','算哪个岗位','s',{'':'还没定',...Object.fromEntries(Object.entries(JB).map(([k,v])=>[k,v[0]]))}],['hours','大约几小时（请人做）','n'],['note','说明','t']]},
-mails:{name:'邮件',f:[['to','发给谁',1],['email','邮箱'],['kind','类型','s',{代理:'代理',客户:'客户',展会:'展会'}],['status','状态','s',{draft:'还没发',wait:'已发，等回复',replied:'对方回了',closed:'不用再跟'}],['sentAt','哪天发的','d'],['followAt','哪天跟进','d'],['subject','标题'],['note','说明','t'],['body','邮件原文','t']]},
+mails:{name:'邮件',f:[['to','发给谁',1],['email','邮箱'],['kind','类型','s',{代理:'代理',客户:'客户',展会:'展会'}],['status','状态','s',{draft:'还没发',wait:'已发，等回复',replied:'对方回了',closed:'不用再跟'}],['sentAt','哪天发的','d'],['followAt','哪天跟进','d'],['ask','要爸先看吗','s',{'':'不用','1':'要'}],['subject','标题'],['note','说明','t'],['cn','中文','t'],['body','英文原文','t']]},
 people:{name:'联系人',f:[['name','名字',1],['kind','类型','s',{潜在客户:'潜在客户',客户:'客户',潜在代理:'潜在代理',代理:'代理'}],['place','国家 / 城市'],['email','邮箱'],['stage','现在到哪一步','t'],['next','下一步','t']]}};
 const D={tasks:null,mails:null,people:null,works:null,jobs:null,daily:null};let db=null,dv='ach',tab='work',area='全部',lf=0,mf='',q='',ed=null,msg='',undo=null,tm;
 const lvl=t=>{if(+t.lv)return Math.min(5,Math.max(1,+t.lv));if(!ok(t.due))return 1;const g=gap(t.due);return g<=0?5:g<=2?4:g<=7?3:g<=21?2:1};
@@ -166,8 +167,14 @@ const hit=o=>!q||JSON.stringify(o).toLowerCase().includes(q.toLowerCase());
 const head=(t,n)=>`<h2>${t}<small>${n}</small></h2>`;
 const card=t=>`<article class="card l${lvl(t)}"><button class="tick" data-tick="${esc(t.id)}" aria-label="完成：${esc(t.title)}"><span></span></button><button class="body" data-edit="tasks/${esc(t.id)}"><b>${esc(t.title)}</b>${t.note?`<em>${esc(t.note)}</em>`:''}<span class="meta"><span>${esc(when(t))}</span><span>${esc(t.area||'其他')}</span></span></button></article>`;
 const row=t=>`<article class="card plain"><button class="tick" data-tick="${esc(t.id)}" aria-label="完成：${esc(t.title)}"><span></span></button><button class="body" data-edit="tasks/${esc(t.id)}"><b>${esc(t.title)}</b>${t.note?`<em>${esc(t.note)}</em>`:''}<span class="meta"><span><i class="bar l${lvl(t)}"></i>${esc(when(t))}</span>${t.wait?`<span>等：${esc(t.wait)}</span>`:''}<span>${esc(t.area||'其他')}</span></span></button></article>`;
-const mtag=m=>{if(m.status=='draft')return['还没发','l3'];if(m.status=='replied')return['对方回了','l2'];if(m.status=='closed')return['已结束','l1'];if(!ok(m.followAt))return['没定跟进日','l1'];const g=gap(m.followAt);return[g<0?'该跟进，过了 '+-g+' 天':g==0?'今天跟进':g+' 天后跟进',g<=0?'l5':g<=2?'l4':g<=7?'l3':'l1']};
-const mail=(m,min)=>{const[t,c]=mtag(m);return`<article class="mail"><header><b>${esc(m.to)}</b><span class="tag ${c}">${t}</span></header><p>${esc(m.kind||'')}${m.email?' · '+esc(m.email):''}</p><p>${ok(m.sentAt)?md(m.sentAt)+'发出':'还没有发出记录'}${m.status=='wait'&&ok(m.followAt)?'，'+md(m.followAt)+'跟进':''}</p>${m.note?`<p class="say">${esc(m.note)}</p>`:''}${!min&&m.subject?`<p>标题：${esc(m.subject)}</p>`:''}${!min&&m.log?.length?`<p>${m.log.map(l=>esc(ok(l.at)?md(l.at):'')+' '+esc(l.text)).join('<br>')}</p>`:''}${!min&&m.body?`<details data-k="${esc(m.id)}"><summary>看邮件原文</summary><pre>${esc(m.body)}</pre><div class="acts"><button data-copy="${esc(m.id)}">复制原文</button></div></details>`:''}<div class="acts">${m.status=='draft'?`<button class="go" data-m="sent/${esc(m.id)}">我发了</button>`:''}${m.status=='wait'?`<button class="${isDue(m)?'go':''}" data-m="again/${esc(m.id)}">已跟进</button><button data-m="reply/${esc(m.id)}">对方回了</button>`:''}<button data-edit="mails/${esc(m.id)}">修改</button></div></article>`};
+const hole=m=>/【/.test(m.body||''),needOk=m=>m.ask=='1'&&!m.okAt;
+const mtag=m=>{if(m.status=='draft')return m.wx?['发微信','l3']:needOk(m)?['等爸确认','l4']:!m.body?['还没发','l3']:hole(m)?['还差内容','l4']:['可以发了','l2'];if(m.status=='replied')return['对方回了','l2'];if(m.status=='closed')return['已结束','l1'];if(!ok(m.followAt))return['没定跟进日','l1'];const g=gap(m.followAt);return[g<0?'该跟进，过了 '+-g+' 天':g==0?'今天跟进':g+' 天后跟进',g<=0?'l5':g<=2?'l4':g<=7?'l3':'l1']};
+const gm=m=>{if(String(m.draftUrl||'').startsWith('https://mail.google.com/')&&m.draftBody==m.body)return m.draftUrl;const [a,b='']=String(m.email||'').split('抄送'),f=x=>(x.match(/[^\s,，;；]+@[^\s,，;；]+/g)||[]).join(','),u=encodeURIComponent,box=(D.daily||[]).find(x=>x.id=='check')?.box||'';return'https://mail.google.com/mail/?authuser='+u(box)+'&view=cm&fs=1&tf=1&to='+u(f(a))+(f(b)?'&cc='+u(f(b)):'')+'&su='+u(m.subject||'')+'&body='+u(m.body)};
+const steps=m=>{const i=esc(m.id),cp=(k,t,g)=>`<button class="${g?'go':''}" data-copy="${i}/${k}">${t}</button>`,sent=`<button data-m="sent/${i}">我发了</button>`;
+if(m.wx)return cp('body','复制微信',1)+sent;if(needOk(m))return(m.cn?cp('cn','复制中文，发给爸',1):'')+`<button data-m="ok/${i}">爸已确认</button>`;
+if(!m.body)return sent;if(hole(m))return'';return`<a class="go" href="${esc(gm(m))}" target="_blank" rel="noopener">在 Gmail 打开</a>`+cp('body','复制英文')+sent};
+const hint=m=>m.status!='draft'||m.wx||!m.body?'':needOk(m)?'先把中文发给爸，他同意了再点“爸已确认”。':hole(m)?'英文里还有【】没填。把爸定的内容告诉 Claude，填好就能发。':(m.okAt?'爸 '+md(m.okAt)+'确认了。':'')+'点“在 Gmail 打开”，看一遍，按发送。';
+const mail=(m,min)=>{const[t,c]=mtag(m);return`<article class="mail"><header><b>${esc(m.to)}</b><span class="tag ${c}">${t}</span></header><p>${esc(m.kind||'')}${m.email?' · '+esc(m.email):''}</p><p>${ok(m.sentAt)?md(m.sentAt)+'发出':'还没有发出记录'}${m.status=='wait'&&ok(m.followAt)?'，'+md(m.followAt)+'跟进':''}</p>${m.note?`<p class="say">${esc(m.note)}</p>`:''}${!min&&m.subject?`<p>标题：${esc(m.subject)}</p>`:''}${!min&&m.log?.length?`<p>${m.log.map(l=>esc(ok(l.at)?md(l.at):'')+' '+esc(l.text)).join('<br>')}</p>`:''}${!min&&(m.cn||m.body)?`<details data-k="${esc(m.id)}"><summary>${m.wx?'看微信内容':m.cn?'看中英文':'看邮件原文'}</summary>${[['cn','中文'],['body','英文']].filter(x=>m[x[0]]).map(([k,t])=>`${m.cn&&m.body?`<p><b>${t}</b></p>`:''}<pre>${esc(m[k])}</pre><div class="acts"><button data-copy="${esc(m.id)}/${k}">复制${m.wx?'微信':m.cn?t:'原文'}</button></div>`).join('')}</details>`:''}${hint(m)?`<p class="say hint">${hint(m)}</p>`:''}<div class="acts">${m.status=='draft'?steps(m):''}${m.status=='wait'?`<button class="${isDue(m)?'go':''}" data-m="again/${esc(m.id)}">已跟进</button><button data-m="reply/${esc(m.id)}">对方回了</button>`:''}<button data-edit="mails/${esc(m.id)}">修改</button></div></article>`};
 const V={
 work(){const every=D.tasks.filter(t=>t.status!='done'),all=every.filter(t=>!lf||lvl(t)==lf),A=['全部',...new Set(all.map(t=>t.area||'其他'))];if(!A.includes(area))area='全部';
 const T=all.filter(t=>(area=='全部'||(t.area||'其他')==area)&&hit(t)).sort(sortT),by=s=>T.filter(t=>t.status==s),mv=D.mails.filter(m=>(lf?mlv(m)==lf:isDue(m))&&hit(m)),n=[5,4,3,2,1].map(l=>[l,every.filter(t=>lvl(t)==l).length]);
@@ -258,9 +265,11 @@ else if(d.area){area=d.area;draw();keep()}
 else if(d.tick)change('tasks',d.tick,{status:'done',doneAt:today(),doneTime:clk()},'完成了');
 else if(d.back)change('tasks',d.back,{status:'doing',doneAt:''},'放回正在做');
 else if(d.edit){const[c,id]=d.edit.split('/');open(c,id)}
-else if(d.copy){try{await navigator.clipboard.writeText(get('mails',d.copy).body);toast('已复制')}catch(x){toast('没复制成功，可以长按原文复制')}}
+else if(d.copy){const[i,k]=d.copy.split('/');try{await navigator.clipboard.writeText(get('mails',i)[k]);toast(k=='cn'?'中文已复制':'已复制')}catch(x){toast('没复制成功，可以长按原文复制')}}
 else if(d.m){const[a,id]=d.m.split('/'),m=get('mails',id),log=t=>[...(m.log||[]),{at:today(),text:t}];
-if(a=='sent')change('mails',id,{status:'wait',sentAt:today(),followAt:plus(6),log:log('发出')},'记下了，6 天后提醒跟进');
+if(a=='ok')change('mails',id,{okAt:today(),log:log('爸确认了')},hole(m)?'记下了，还差【】里的内容':'记下了，可以发英文了');
+if(a=='sent'&&m.wx)change('mails',id,{status:'closed',sentAt:today(),log:log('微信发给爸了')},'记下了');
+else if(a=='sent')change('mails',id,{status:'wait',sentAt:today(),followAt:plus(6),log:log('发出')},'记下了，6 天后提醒跟进');
 if(a=='again')change('mails',id,{followAt:plus(5),log:log('跟进了一次')},'记下了，5 天后再提醒');
 if(a=='reply')change('mails',id,{status:'replied',log:log('对方回复')},'已标成对方回了')}});
 document.addEventListener('input',e=>{if(e.target.id=='q'&&!e.isComposing){q=e.target.value;draw()}keep()});
